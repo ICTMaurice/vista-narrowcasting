@@ -404,28 +404,28 @@ footer {
 
             <h2>Docenten aanwezig</h2>
 
-            <div class="teacher">
+            <div class="teacher" data-teacher="Ivo den Brok">
                 <span>Ivo den Brok</span>
                 <span class="teacher-status present">
                     Aanwezig
                 </span>
             </div>
 
-            <div class="teacher">
+            <div class="teacher" data-teacher="Docent Bouw">
                 <span>Docent Bouw</span>
                 <span class="teacher-status present">
                     Aanwezig
                 </span>
             </div>
 
-            <div class="teacher">
+            <div class="teacher" data-teacher="Docent Installatie">
                 <span>Docent Installatie</span>
                 <span class="teacher-status absent">
                     Afwezig
                 </span>
             </div>
 
-            <div class="teacher">
+            <div class="teacher" data-teacher="Praktijkbegeleider">
                 <span>Praktijkbegeleider</span>
                 <span class="teacher-status present">
                     Aanwezig
@@ -481,6 +481,8 @@ footer {
 
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
 
 <script>
 
@@ -643,6 +645,142 @@ const params =
 
 let screen =
     params.get("screen") || "gang";
+
+
+/* =========================================
+   DOCENTENSTATUS UIT GOOGLE SHEETS
+
+   De vaste HTML-waarden blijven zichtbaar
+   wanneer de Sheet niet bereikbaar is.
+========================================= */
+
+const teacherSheetUrl =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vSUDkPLJVzhOAVt4s82zfc3l2TLl_-u7z8p0ph3isd9tyVF2L24JJ7QDYVAgCY523ETEsjK8-NGgw8Y/pub?output=csv";
+
+
+function normalizeTeacherName(value) {
+
+    return String(value || "")
+        .trim()
+        .toLowerCase();
+
+}
+
+
+function applyTeacherData(teachers) {
+
+    const statusByTeacher = new Map();
+
+    teachers.forEach(teacher => {
+
+        const name =
+            normalizeTeacherName(teacher.naam);
+
+        const status =
+            String(teacher.status || "")
+                .trim()
+                .toLowerCase();
+
+        if (
+            name &&
+            (status === "aanwezig" || status === "afwezig")
+        ) {
+
+            statusByTeacher.set(name, status);
+
+        }
+
+    });
+
+
+    document
+        .querySelectorAll(".teacher[data-teacher]")
+        .forEach(teacherElement => {
+
+            const name =
+                normalizeTeacherName(
+                    teacherElement.dataset.teacher
+                );
+
+            const status =
+                statusByTeacher.get(name);
+
+            if (!status) {
+
+                return;
+
+            }
+
+            const statusElement =
+                teacherElement.querySelector(
+                    ".teacher-status"
+                );
+
+            statusElement.textContent =
+                status === "aanwezig"
+                    ? "Aanwezig"
+                    : "Afwezig";
+
+            statusElement.classList.toggle(
+                "present",
+                status === "aanwezig"
+            );
+
+            statusElement.classList.toggle(
+                "absent",
+                status === "afwezig"
+            );
+
+        });
+
+}
+
+
+function loadTeacherData() {
+
+    const separator =
+        teacherSheetUrl.includes("?")
+            ? "&"
+            : "?";
+
+    const url =
+        teacherSheetUrl +
+        separator +
+        "cache=" +
+        Date.now();
+
+    Papa.parse(url, {
+
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+
+        transformHeader: header =>
+            header.trim().toLowerCase(),
+
+        complete: results => {
+
+            applyTeacherData(results.data);
+
+        },
+
+        error: error => {
+
+            console.error(
+                "Docentenstatus kon niet worden geladen.",
+                error
+            );
+
+        }
+
+    });
+
+}
+
+
+loadTeacherData();
+
+setInterval(loadTeacherData, 60000);
 
 
 /* =========================================
