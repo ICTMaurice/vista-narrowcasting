@@ -372,7 +372,7 @@ footer {
 
             <h2>Belangrijke mededelingen</h2>
 
-            <div class="announcement-item">
+            <div class="announcement-item" data-announcement="veiligheid">
                 <h3>Veiligheid in de werkplaats</h3>
                 <p>
                     Draag altijd de voorgeschreven persoonlijke
@@ -380,7 +380,7 @@ footer {
                 </p>
             </div>
 
-            <div class="announcement-item">
+            <div class="announcement-item" data-announcement="stage">
                 <h3>Stage</h3>
                 <p>
                     Nieuwe stagevacatures zijn beschikbaar.
@@ -388,7 +388,7 @@ footer {
                 </p>
             </div>
 
-            <div class="announcement-item">
+            <div class="announcement-item" data-announcement="opendag">
                 <h3>Open Dag</h3>
                 <p>
                     Binnenkort vindt de Open Dag van
@@ -781,6 +781,157 @@ function loadTeacherData() {
 loadTeacherData();
 
 setInterval(loadTeacherData, 60000);
+
+
+/* =========================================
+   MEDEDELINGEN UIT GOOGLE SHEETS
+
+   Kolommen: id, scherm, titel, tekst, actief
+   Een regel voor het huidige scherm krijgt
+   voorrang op een regel met scherm "alle".
+========================================= */
+
+const announcementSheetUrl =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vSUDkPLJVzhOAVt4s82zfc3l2TLl_-u7z8p0ph3isd9tyVF2L24JJ7QDYVAgCY523ETEsjK8-NGgw8Y/pub?gid=62491766&single=true&output=csv";
+
+
+function normalizeSheetValue(value) {
+
+    return String(value || "")
+        .trim()
+        .toLowerCase();
+
+}
+
+
+function findAnnouncement(announcements, id) {
+
+    const normalizedId =
+        normalizeSheetValue(id);
+
+    const matchingAnnouncements =
+        announcements.filter(item =>
+            normalizeSheetValue(item.id) === normalizedId
+        );
+
+    return (
+        matchingAnnouncements.find(item =>
+            normalizeSheetValue(item.scherm) ===
+            normalizeSheetValue(screen)
+        ) ||
+        matchingAnnouncements.find(item =>
+            normalizeSheetValue(item.scherm) === "alle"
+        )
+    );
+
+}
+
+
+function applyAnnouncementData(announcements) {
+
+    document
+        .querySelectorAll(
+            ".announcement-item[data-announcement]"
+        )
+        .forEach(announcementElement => {
+
+            const announcement =
+                findAnnouncement(
+                    announcements,
+                    announcementElement.dataset.announcement
+                );
+
+            if (!announcement) {
+
+                return;
+
+            }
+
+            const isActive =
+                normalizeSheetValue(announcement.actief) !==
+                "nee";
+
+            announcementElement.style.display =
+                isActive ? "block" : "none";
+
+            if (!isActive) {
+
+                return;
+
+            }
+
+            const title =
+                String(announcement.titel || "").trim();
+
+            const text =
+                String(announcement.tekst || "").trim();
+
+            if (title) {
+
+                announcementElement
+                    .querySelector("h3")
+                    .textContent = title;
+
+            }
+
+            if (text) {
+
+                announcementElement
+                    .querySelector("p")
+                    .textContent = text;
+
+            }
+
+        });
+
+}
+
+
+function loadAnnouncementData() {
+
+    const separator =
+        announcementSheetUrl.includes("?")
+            ? "&"
+            : "?";
+
+    const url =
+        announcementSheetUrl +
+        separator +
+        "cache=" +
+        Date.now();
+
+    Papa.parse(url, {
+
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+
+        transformHeader: header =>
+            header.trim().toLowerCase(),
+
+        complete: results => {
+
+            applyAnnouncementData(results.data);
+
+        },
+
+        error: error => {
+
+            console.error(
+                "Mededelingen konden niet worden geladen.",
+                error
+            );
+
+        }
+
+    });
+
+}
+
+
+loadAnnouncementData();
+
+setInterval(loadAnnouncementData, 60000);
 
 
 /* =========================================
