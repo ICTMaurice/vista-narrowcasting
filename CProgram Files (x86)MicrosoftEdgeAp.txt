@@ -1,0 +1,1 @@
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk "https://ictmaurice.github.io/vista-narrowcasting/?screen=bouw" --edge-kiosk-type=fullscreen
