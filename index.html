@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>VISTA College Narrowcasting</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #00575C;
+    color: #222;
+}
+
+/* Complete TV-scherm */
+#dashboard {
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 14vh 1fr 8vh;
+    background: #f3f5f5;
+}
+
+/* HEADER */
+header {
+    background: #00575C;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3vw;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 1.5vw;
+}
+
+.logo {
+    width: 5vw;
+    height: 5vw;
+    min-width: 70px;
+    min-height: 70px;
+    background: white;
+    color: #00575C;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: clamp(18px, 1.5vw, 36px);
+}
+
+.school-title h1 {
+    font-size: clamp(28px, 2.4vw, 58px);
+}
+
+.school-title p {
+    font-size: clamp(16px, 1.1vw, 28px);
+    opacity: 0.9;
+    margin-top: 5px;
+}
+
+.clock {
+    text-align: right;
+}
+
+#time {
+    font-size: clamp(34px, 3vw, 72px);
+    font-weight: bold;
+}
+
+#date {
+    font-size: clamp(16px, 1.2vw, 30px);
+    margin-top: 5px;
+}
+
+/* MAIN CONTENT */
+main {
+    padding: 2vh 2vw;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5vw;
+    overflow: hidden;
+}
+
+/* KAARTEN */
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 1.5vw;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+    overflow: hidden;
+}
+
+.card h2 {
+    color: #00575C;
+    font-size: clamp(22px, 1.7vw, 40px);
+    margin-bottom: 1.5vh;
+}
+
+/* ROOSTER */
+.schedule {
+    height: 100%;
+}
+
+.schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.schedule-table th {
+    background: #00575C;
+    color: white;
+    padding: 1.2vh 1vw;
+    text-align: left;
+    font-size: clamp(16px, 1.15vw, 28px);
+}
+
+.schedule-table td {
+    padding: 1.3vh 1vw;
+    border-bottom: 1px solid #ddd;
+    font-size: clamp(16px, 1.15vw, 28px);
+}
+
+.schedule-table tr:nth-child(even) {
+    background: #f5f7f7;
+}
+
+.status-active {
+    color: #00897B;
+    font-weight: bold;
+}
+
+.cancelled {
+    background: #FCE3DE !important;
+}
+
+.cancelled td {
+    color: #C0392B;
+}
+
+.cancelled .status {
+    background: #F26C52;
+    color: white;
+    padding: 7px 14px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+/* RECHTERKOLOM */
+.sidebar {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 1.5vh;
+}
+
+.announcement {
+    background: #FFF56D;
+}
+
+.announcement-item {
+    margin-bottom: 1.5vh;
+    padding-bottom: 1.5vh;
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+}
+
+.announcement-item:last-child {
+    border-bottom: none;
+}
+
+.announcement-item h3 {
+    font-size: clamp(18px, 1.3vw, 30px);
+    margin-bottom: 6px;
+}
+
+.announcement-item p {
+    font-size: clamp(15px, 1vw, 24px);
+    line-height: 1.4;
+}
+
+/* DOCENT STATUS */
+.teacher {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1vh 0;
+    border-bottom: 1px solid #ddd;
+    font-size: clamp(16px, 1.1vw, 26px);
+}
+
+.teacher:last-child {
+    border-bottom: none;
+}
+
+.teacher-status {
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+.present {
+    background: #1FBBB0;
+    color: white;
+}
+
+.absent {
+    background: #F26C52;
+    color: white;
+}
+
+/* TICKER */
+footer {
+    background: #FFF56D;
+    color: #222;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    font-weight: bold;
+    font-size: clamp(18px, 1.4vw, 34px);
+}
+
+.ticker-title {
+    height: 100%;
+    background: #F26C52;
+    color: white;
+    padding: 0 2vw;
+    display: flex;
+    align-items: center;
+    z-index: 2;
+}
+
+.ticker-wrapper {
+    overflow: hidden;
+    flex: 1;
+    white-space: nowrap;
+}
+
+.ticker {
+    display: inline-block;
+    padding-left: 100%;
+    animation: ticker 30s linear infinite;
+}
+
+@keyframes ticker {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+/* OPEN DAG */
+.open-day {
+    width: 100vw;
+    height: 100vh;
+    background: #00575C;
+    color: white;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.open-day-content h1 {
+    font-size: clamp(60px, 7vw, 170px);
+    margin-bottom: 3vh;
+}
+
+.open-day-content h2 {
+    font-size: clamp(35px, 4vw, 90px);
+    color: #FFF56D;
+}
+
+.open-day-content p {
+    font-size: clamp(22px, 2vw, 50px);
+    margin-top: 4vh;
+}
+
+/* Kleinere schermen / Full HD */
+@media (max-width: 1920px) {
+
+    main {
+        gap: 1vw;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NORMAAL DASHBOARD -->
+<div id="dashboard">
+
+<header>
+
+    <div class="logo-area">
+
+        <!-- Tijdelijk logo -->
+        <div class="logo">
+            VISTA
+        </div>
+
+        <div class="school-title">
+            <h1>VISTA College</h1>
+            <p id="locationTitle">
+                Bouw & Installatietechniek
+            </p>
+        </div>
+
+    </div>
+
+    <div class="clock">
+        <div id="time">00:00</div>
+        <div id="date">Datum</div>
+    </div>
+
+</header>
+
+
+<main>
+
+    <!-- ROOSTER -->
+    <section class="card schedule">
+
+        <h2 id="scheduleTitle">
+            Rooster vandaag
+        </h2>
+
+        <table class="schedule-table">
+
+            <thead>
+                <tr>
+                    <th>Tijd</th>
+                    <th>Les</th>
+                    <th>Docent</th>
+                    <th>Lokaal</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="scheduleBody">
+            </tbody>
+
+        </table>
+
+    </section>
+
+
+    <!-- RECHTERKANT -->
+    <div class="sidebar">
+
+        <!-- MEDEDELINGEN -->
+        <section class="card announcement">
+
+            <h2>Belangrijke mededelingen</h2>
+
+            <div class="announcement-item">
+                <h3>Veiligheid in de werkplaats</h3>
+                <p>
+                    Draag altijd de voorgeschreven persoonlijke
+                    beschermingsmiddelen.
+                </p>
+            </div>
+
+            <div class="announcement-item">
+                <h3>Stage</h3>
+                <p>
+                    Nieuwe stagevacatures zijn beschikbaar.
+                    Vraag je docent voor meer informatie.
+                </p>
+            </div>
+
+            <div class="announcement-item">
+                <h3>Open Dag</h3>
+                <p>
+                    Binnenkort vindt de Open Dag van
+                    VISTA College plaats.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- DOCENTEN -->
+        <section class="card">
+
+            <h2>Docenten aanwezig</h2>
+
+            <div class="teacher">
+                <span>Ivo den Brok</span>
+                <span class="teacher-status present">
+                    Aanwezig
+                </span>
+            </div>
+
+            <div class="teacher">
+                <span>Docent Bouw</span>
+                <span class="teacher-status present">
+                    Aanwezig
+                </span>
+            </div>
+
+            <div class="teacher">
+                <span>Docent Installatie</span>
+                <span class="teacher-status absent">
+                    Afwezig
+                </span>
+            </div>
+
+            <div class="teacher">
+                <span>Praktijkbegeleider</span>
+                <span class="teacher-status present">
+                    Aanwezig
+                </span>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<footer>
+
+    <div class="ticker-title">
+        INFO
+    </div>
+
+    <div class="ticker-wrapper">
+        <div class="ticker">
+            Welkom bij VISTA College Bouw & Installatietechniek
+            &nbsp;&nbsp;&nbsp; • &nbsp;&nbsp;&nbsp;
+            Controleer regelmatig het rooster voor wijzigingen
+            &nbsp;&nbsp;&nbsp; • &nbsp;&nbsp;&nbsp;
+            Nieuwe stagevacatures beschikbaar
+            &nbsp;&nbsp;&nbsp; • &nbsp;&nbsp;&nbsp;
+            Werk veilig en draag de juiste beschermingsmiddelen
+        </div>
+    </div>
+
+</footer>
+
+</div>
+
+
+<!-- OPEN DAG SCHERM -->
+<div id="openDay" class="open-day">
+
+    <div class="open-day-content">
+
+        <h1>VISTA College</h1>
+
+        <h2>
+            Welkom bij Bouw & Installatietechniek
+        </h2>
+
+        <p>
+            Ontdek jouw toekomst in de techniek
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   LIVE KLOK EN DATUM
+========================================= */
+
+function updateClock() {
+
+    const now = new Date();
+
+    document.getElementById("time").textContent =
+        now.toLocaleTimeString("nl-NL", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("nl-NL", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+
+/* =========================================
+   TEST / FALLBACK DATA
+
+   Later kan deze data vervangen worden
+   door Microsoft Graph API data.
+========================================= */
+
+const scheduleData = {
+
+    gang: [
+
+        {
+            time: "08:30 - 10:00",
+            lesson: "Bouwtechniek",
+            teacher: "Dhr. Janssen",
+            room: "B1.12",
+            cancelled: false
+        },
+
+        {
+            time: "10:15 - 11:45",
+            lesson: "Installatietechniek",
+            teacher: "Dhr. Peters",
+            room: "I2.04",
+            cancelled: false
+        },
+
+        {
+            time: "12:15 - 13:45",
+            lesson: "Praktijk Bouw",
+            teacher: "Dhr. Smeets",
+            room: "Werkplaats Bouw",
+            cancelled: true
+        },
+
+        {
+            time: "14:00 - 15:30",
+            lesson: "Elektrotechniek",
+            teacher: "Dhr. Willems",
+            room: "I1.08",
+            cancelled: false
+        }
+
+    ],
+
+
+    bouw: [
+
+        {
+            time: "08:30 - 10:00",
+            lesson: "Bouwconstructie",
+            teacher: "Dhr. Janssen",
+            room: "Werkplaats Bouw",
+            cancelled: false
+        },
+
+        {
+            time: "10:15 - 11:45",
+            lesson: "Praktijk Timmeren",
+            teacher: "Dhr. Smeets",
+            room: "Werkplaats Bouw",
+            cancelled: false
+        },
+
+        {
+            time: "12:15 - 13:45",
+            lesson: "Materiaalkennis",
+            teacher: "Dhr. Janssen",
+            room: "B1.12",
+            cancelled: true
+        },
+
+        {
+            time: "14:00 - 15:30",
+            lesson: "Project Bouw",
+            teacher: "Dhr. Smeets",
+            room: "B1.14",
+            cancelled: false
+        }
+
+    ],
+
+
+    iit: [
+
+        {
+            time: "08:30 - 10:00",
+            lesson: "Elektrotechniek",
+            teacher: "Dhr. Willems",
+            room: "I1.08",
+            cancelled: false
+        },
+
+        {
+            time: "10:15 - 11:45",
+            lesson: "Installatietechniek",
+            teacher: "Dhr. Peters",
+            room: "I2.04",
+            cancelled: false
+        },
+
+        {
+            time: "12:15 - 13:45",
+            lesson: "Praktijk Installatie",
+            teacher: "Dhr. Peters",
+            room: "Werkplaats IIT",
+            cancelled: false
+        },
+
+        {
+            time: "14:00 - 15:30",
+            lesson: "Meet- en Regeltechniek",
+            teacher: "Dhr. Willems",
+            room: "I2.06",
+            cancelled: true
+        }
+
+    ]
+
+};
+
+
+/* =========================================
+   URL PARAMETER LEZEN
+========================================= */
+
+const params =
+    new URLSearchParams(window.location.search);
+
+let screen =
+    params.get("screen") || "gang";
+
+
+/* =========================================
+   OPEN DAG MODUS
+========================================= */
+
+if (screen === "opendag") {
+
+    document.getElementById("dashboard").style.display =
+        "none";
+
+    document.getElementById("openDay").style.display =
+        "flex";
+
+}
+
+
+/* =========================================
+   LOCATIE INSTELLEN
+========================================= */
+
+const locationTitles = {
+
+    gang:
+        "Bouw & Installatietechniek • Gang",
+
+    bouw:
+        "Werkplaats Bouw",
+
+    iit:
+        "Werkplaats Installatietechniek",
+
+    docenten:
+        "Docentenkamer",
+
+    koffiehoek:
+        "Koffiehoek Noord"
+
+};
+
+
+if (locationTitles[screen]) {
+
+    document.getElementById("locationTitle")
+        .textContent =
+        locationTitles[screen];
+
+}
+
+
+/* =========================================
+   ROOSTER KIEZEN
+========================================= */
+
+let selectedSchedule;
+
+if (screen === "bouw") {
+
+    selectedSchedule =
+        scheduleData.bouw;
+
+}
+else if (screen === "iit") {
+
+    selectedSchedule =
+        scheduleData.iit;
+
+}
+else if (screen === "docenten") {
+
+    selectedSchedule =
+        scheduleData.bouw;
+
+}
+else {
+
+    selectedSchedule =
+        scheduleData.gang;
+
+}
+
+
+/* =========================================
+   ROOSTER OP SCHERM ZETTEN
+========================================= */
+
+function renderSchedule(data) {
+
+    const table =
+        document.getElementById("scheduleBody");
+
+    table.innerHTML = "";
+
+    data.forEach(item => {
+
+        const row =
+            document.createElement("tr");
+
+        if (item.cancelled) {
+
+            row.classList.add("cancelled");
+
+        }
+
+        const status =
+            item.cancelled
+            ? "UITVAL"
+            : "Volgens rooster";
+
+
+        row.innerHTML = `
+
+            <td>${item.time}</td>
+
+            <td>
+                <strong>
+                    ${item.lesson}
+                </strong>
+            </td>
+
+            <td>
+                ${item.teacher}
+            </td>
+
+            <td>
+                ${item.room}
+            </td>
+
+            <td>
+
+                ${
+                    item.cancelled
+
+                    ? `<span class="status">
+                           ${status}
+                       </span>`
+
+                    : `<span class="status-active">
+                           ${status}
+                       </span>`
+                }
+
+            </td>
+
+        `;
+
+        table.appendChild(row);
+
+    });
+
+}
+
+renderSchedule(selectedSchedule);
+
+
+/* =========================================
+   AUTOMATISCH VERVERSEN
+
+   Handig wanneer later echte API-data
+   gebruikt wordt.
+
+   300000 ms = 5 minuten.
+========================================= */
+
+setInterval(() => {
+
+    console.log(
+        "Narrowcasting data vernieuwen..."
+    );
+
+    /*
+       Later bijvoorbeeld:
+
+       fetch(GOOGLE_APPS_SCRIPT_URL)
+
+       .then(response => response.json())
+
+       .then(data => {
+
+           renderSchedule(data);
+
+       })
+
+       .catch(error => {
+
+           console.error(
+               "API niet bereikbaar. Fallback data actief."
+           );
+
+       });
+    */
+
+}, 300000);
+
+</script>
+
+</body>
+</html>
